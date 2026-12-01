@@ -308,9 +308,15 @@ internal fun FortuneCard(fortune: JSONObject) {
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().background(Color(0xFFFFF0D0))) {
-            listOf("행운 숫자" to String.format(Locale.ROOT, "%02d", fortune.optInt("lucky_number")), "행운의 색" to fortune.optString("lucky_color"), "오늘의 행동" to fortune.optString("today_action")).forEach { (label, value) ->
-                Column(Modifier.weight(1f).heightIn(min = 82.dp).border(.6.dp, Brown).padding(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(label, fontSize = 9.sp); Text(value, fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp) }
+        Column(Modifier.fillMaxWidth().background(Color(0xFFFFF0D0))) {
+            Row(Modifier.fillMaxWidth()) {
+                listOf("행운 숫자" to String.format(Locale.ROOT, "%02d", fortune.optInt("lucky_number")), "행운의 색" to fortune.optString("lucky_color")).forEach { (label, value) ->
+                    Column(Modifier.weight(1f).heightIn(min = 82.dp).border(.6.dp, Brown).padding(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(label, fontSize = 9.sp); Text(value, fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp) }
+                }
+            }
+            Column(Modifier.fillMaxWidth().border(.6.dp, Brown).padding(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("오늘의 행동", fontSize = 9.sp)
+                Text(fortune.optString("today_action"), fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp)
             }
         }
     }
