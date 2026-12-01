@@ -101,7 +101,8 @@ class FeatureFlowTest {
                 capture("06b-flipped-record")
                 assertTrue(allText(instrumentation.uiAutomation.rootInActiveWindow).contains("그날의 기록"))
                 clickDescription("부적 팝업 닫기")
-                clickText("1")
+                val today = java.time.LocalDate.now(seoul).dayOfMonth
+                clickText(if (today == 2) "4" else "2")
                 capture("06c-empty-date")
                 assertTrue(allText(instrumentation.uiAutomation.rootInActiveWindow).contains("저장한 부적이 없어요."))
                 clickText("닫기")
