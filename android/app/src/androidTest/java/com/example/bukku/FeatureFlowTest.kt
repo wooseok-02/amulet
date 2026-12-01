@@ -76,10 +76,15 @@ class FeatureFlowTest {
                     model.openEditor(); assertEquals(1, model.editorStep)
                     assertEquals(model.friendInterpretation!!.getString("day_message"),model.draft.dayMessage)
                     assertEquals(model.friendInterpretation!!.getString("action_advice"),model.draft.actionAdvice)
-                    model.updateDraft(model.draft.copy(pattern = "별", frame = "점선"))
                 }
                 capture("04-editor")
-                scenario.onActivity { model.editorStep = 2 }
+                clickText("네잎클로버")
+                clickText("점선")
+                scenario.onActivity {
+                    assertEquals("네잎클로버", model.draft.pattern)
+                    assertEquals("점선", model.draft.frame)
+                    model.editorStep = 2
+                }
                 capture("05-complete")
                 scenario.onActivity {
                     assertFalse("Friend gifts must not enter the sender archive",model.saveDraft())

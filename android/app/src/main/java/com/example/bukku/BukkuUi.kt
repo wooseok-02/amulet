@@ -308,16 +308,31 @@ internal fun FortuneCard(fortune: JSONObject) {
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().background(Color(0xFFFFF0D0))) {
-            Row(Modifier.fillMaxWidth()) {
-                listOf("행운 숫자" to String.format(Locale.ROOT, "%02d", fortune.optInt("lucky_number")), "행운의 색" to fortune.optString("lucky_color")).forEach { (label, value) ->
-                    Column(Modifier.weight(1f).heightIn(min = 82.dp).border(.6.dp, Brown).padding(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(label, fontSize = 9.sp); Text(value, fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp) }
-                }
-            }
-            Column(Modifier.fillMaxWidth().border(.6.dp, Brown).padding(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("오늘의 행동", fontSize = 9.sp)
-                Text(fortune.optString("today_action"), fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp)
-            }
+        FortuneDetails(fortune, actionLabel = "오늘의 행동", actionKey = "today_action")
+    }
+}
+
+@Composable
+internal fun FortuneDetails(fortune: JSONObject, actionLabel: String, actionKey: String) {
+    Column(Modifier.fillMaxWidth().background(Color(0xFFFFF0D0))) {
+        Row(Modifier.fillMaxWidth()) {
+            FortuneDetail(
+                "행운 숫자", String.format(Locale.ROOT, "%02d", fortune.optInt("lucky_number")),
+                Modifier.weight(1f).heightIn(min = 82.dp),
+            )
+            FortuneDetail("행운의 색", fortune.optString("lucky_color"), Modifier.weight(1f).heightIn(min = 82.dp))
         }
+        FortuneDetail(actionLabel, fortune.optString(actionKey), Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun FortuneDetail(label: String, value: String, modifier: Modifier) {
+    Column(
+        modifier.border(.6.dp, Brown).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label, fontSize = 9.sp)
+        Text(value, fontFamily = Serif, fontSize = 17.sp, lineHeight = 24.sp)
     }
 }

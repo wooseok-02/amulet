@@ -31,7 +31,7 @@ internal data class Charm(
     val id: String = UUID.randomUUID().toString(),
     val date: String = LocalDate.now(seoul).toString(),
     val text: String = "천천히 말해도\n나의 진심은 닿는다",
-    val pattern: String = "해", val frame: String = "두 줄", val theme: String = "cream",
+    val pattern: String = CharmPattern.Money.label, val frame: String = "두 줄", val theme: String = "cream",
     val recipient: String = "", val message: String = "", val advice: String = "", val concern: String = "",
     val luckyColor: String = "초록", val score: Int = 0, val demo: Boolean = false,
     val dayMessage: String = "", val actionAdvice: String = "", val imageUrl: String = "", val serverStored: Boolean = false,

@@ -6,6 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -202,11 +205,7 @@ internal fun FriendFortuneCard(fortune: JSONObject) {
         }
         HorizontalDivider(color=Brown,thickness=.7.dp)
         Text(fortune.optString("total_comment"),Modifier.padding(18.dp),fontSize=13.sp,lineHeight=23.sp)
-        Row(Modifier.fillMaxWidth().background(Color(0xFFFFF0D0))){
-            listOf("행운 숫자" to "%02d".format(fortune.optInt("lucky_number")),"행운의 색" to fortune.optString("lucky_color"),"응원 행동" to fortune.optString("support_action")).forEach{(label,value)->
-                Column(Modifier.weight(1f).border(.7.dp,Brown).padding(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){Text(label,fontSize=9.sp);Text(value,fontFamily=Serif,fontSize=17.sp,lineHeight=24.sp)}
-            }
-        }
+        FortuneDetails(fortune, actionLabel = "응원 행동", actionKey = "support_action")
     }
 }
 
@@ -223,7 +222,27 @@ internal fun CharmEditor(model: AppModel) {
         HorizontalDivider(color=Brown,thickness=.7.dp)
         if(model.editorStep==1){
             Eyebrow("TOOLS · 꾸미기")
-            Choices("문양",listOf("해","별","물결"),listOf("해","별","물결").indexOf(model.draft.pattern),!model.busy && !model.draftSaved && model.shareUrl.isBlank() && !model.uploadUncertain){model.updateDraft(model.draft.copy(pattern=listOf("해","별","물결")[it]))}
+            val canEdit = !model.busy && !model.draftSaved && model.shareUrl.isBlank() && !model.uploadUncertain
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("문양", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (pattern in CharmPattern.entries) {
+                        val selected = model.draft.pattern == pattern.label
+                        Column(
+                            Modifier.weight(1f).background(if (selected) Yellow else Color.White)
+                                .border(.7.dp, Brown)
+                                .selectable(selected, enabled = canEdit, role = Role.RadioButton) {
+                                    model.updateDraft(model.draft.copy(pattern = pattern.label))
+                                }.padding(horizontal = 4.dp, vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Image(painterResource(pattern.icon), contentDescription = null, Modifier.size(28.dp))
+                            Text(pattern.label, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
             Choices("테두리",listOf("한 줄","두 줄","점선"),listOf("한 줄","두 줄","점선").indexOf(model.draft.frame),!model.busy && !model.draftSaved && model.shareUrl.isBlank() && !model.uploadUncertain){model.updateDraft(model.draft.copy(frame=listOf("한 줄","두 줄","점선")[it]))}
             Text("PREVIEW · 선택한 재료가 바로 적용돼요",fontSize=10.sp)
         } else {
@@ -231,7 +250,11 @@ internal fun CharmEditor(model: AppModel) {
             Text(if(model.draft.recipient.isBlank())"당신의 오늘을 위한\n부적이 완성됐어요." else "친구에게 전할\n응원 부적이 완성됐어요.",fontFamily=Serif,fontSize=25.sp,lineHeight=37.sp)
             Text(if(model.draft.recipient.isBlank())"보관함에 저장하고, 응원이 필요한 순간에 꺼내 보세요." else "완성된 부적과 함께 진심 어린 응원을 전해보세요.",fontSize=12.sp,lineHeight=21.sp)
         }
-        CharmPreview(model.draft,Modifier.fillMaxWidth(.86f).align(Alignment.CenterHorizontally).aspectRatio(5f/7f))
+        CharmPreview(
+            model.draft,
+            Modifier.align(Alignment.CenterHorizontally).widthIn(max = 315.dp)
+                .fillMaxWidth().aspectRatio(CharmArtwork.aspectRatio(model.draft)),
+        )
         if(model.editorStep==1){
             Text(if(model.friendMode)"친구의 운세와 상황에 맞춰 추천한 응원 문구예요." else "AI 해석에서 추천한 문구로 만든 기본 부적이에요.",Modifier.align(Alignment.CenterHorizontally),fontSize=11.sp,lineHeight=20.sp)
             Action("다음 단계로 이동",false){model.editorStep=2}
